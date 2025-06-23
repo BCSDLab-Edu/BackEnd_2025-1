@@ -2,6 +2,7 @@ package com.example.bcsd.article.repository;
 
 import java.util.List;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.stereotype.Repository;
 
 import com.example.bcsd.article.model.Article;
@@ -29,6 +30,7 @@ public class ArticleRepository {
         return article;
     }
 
+    @EntityGraph(attributePaths = "author")
     public List<Article> findAll() {
         String jpql = "SELECT a FROM Article a";
         TypedQuery<Article> typedQuery = em.createQuery(jpql, Article.class);
