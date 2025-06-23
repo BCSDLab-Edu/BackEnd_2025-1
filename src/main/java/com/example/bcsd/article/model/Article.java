@@ -2,12 +2,9 @@ package com.example.bcsd.article.model;
 
 import java.time.LocalDateTime;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.example.bcsd.board.model.Board;
+import com.example.bcsd.member.model.Member;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -26,13 +23,13 @@ public class Article {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
-    @Column(nullable = false)
-    private Long authorId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id")
+    private Member author;
 
-    @NotNull
-    @Column(nullable = false)
-    private Long boardId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "board_id")
+    private Board board;
 
     @Size(max = 255)
     @NotNull
@@ -50,12 +47,12 @@ public class Article {
         this.title = title;
     }
 
-    public void updateBoardId(Long boardId) {
-        this.boardId = boardId;
+    public void updateBoardId(Board board) {
+        this.board = board;
     }
 
-    public void updateAuthorId(Long authorId) {
-        this.authorId = authorId;
+    public void updateAuthorId(Member author) {
+        this.author = author;
     }
 
     public void updateContent(String content) {

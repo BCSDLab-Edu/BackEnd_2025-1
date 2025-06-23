@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import java.util.HashMap;
 
 import com.example.bcsd.article.dto.UpdateArticleRequest;
+import com.example.bcsd.board.repository.BoardRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,76 +24,48 @@ import com.example.bcsd.member.repository.MemberRepository;
 public class ArticleService {
     private final ArticleRepository articleRepository;
     private final MemberRepository memberRepository;
+    private final BoardRepository boardRepository;
 
-    public ArticleService(ArticleRepository articleRepository, MemberRepository memberRepository) {
+    public ArticleService(ArticleRepository articleRepository, MemberRepository memberRepository, BoardRepository boardRepository) {
         this.articleRepository = articleRepository;
         this.memberRepository = memberRepository;
+        this.boardRepository = boardRepository;
     }
 
     @Transactional
     public void CreateArticle(CreateArticleRequest request) {
-        articleRepository.save(request.toArticle());
+        Article article = Article.builder()
+                .title(request.title())
+                .author(memberRepository.findById(request.authorId()))
+                .board(boardRepository.findById(request.boardId()))
+                .content(request.content()).build();
+        articleRepository.save(article);
     }
 
 
     public GetArticlesResponse GetArticles() {
         List<Article> articles = articleRepository.findAll();
-        List<Long> authorIds = articles.stream().map(Article::getAuthorId).distinct().toList();
-
-        Map<Long, String> authorNames = new HashMap<>();
-        for (Long id : authorIds) {
-            Member member = memberRepository.findById(id);
-            authorNames.put(id, member.getName());
-        }
-
-        List<GetArticleResponse> getArticleResponses = articles.stream().map(article -> {
-            String authorName = authorNames.getOrDefault(article.getAuthorId(), "Unknown Author");
-            return GetArticleResponse.from(article, authorName);
-        }).toList();
-
+        List<GetArticleResponse> getArticleResponses = articles.stream().map(article -> GetArticleResponse.from(article, article.getAuthor().getName())).toList();
         return new GetArticlesResponse(getArticleResponses, articles.size());
     }
 
     public GetArticlesResponse GetArticlesByBoardId(Long boardId) {
-        List<Article> articles = articleRepository.findAll().stream().filter(article -> article.getBoardId().equals(boardId)).collect(Collectors.toList());
-        List<Long> authorIds = articles.stream().map(Article::getAuthorId).distinct().toList();
-
-        Map<Long, String> authorNames = new HashMap<>();
-        for (Long id : authorIds) {
-            Member member = memberRepository.findById(id);
-            authorNames.put(id, member.getName());
-        }
-
-        List<GetArticleResponse> getArticleResponses = articles.stream().map(article -> {
-            String authorName = authorNames.getOrDefault(article.getAuthorId(), "Unknown Author");
-            return GetArticleResponse.from(article, authorName);
-        }).toList();
+        List<Article> articles = articleRepository.findAll().stream().filter(article -> article.getBoard().getId().equals(boardId)).collect(Collectors.toList());
+        List<GetArticleResponse> getArticleResponses = articles.stream().map(article -> GetArticleResponse.from(article, article.getAuthor().getName())).toList();
 
         return new GetArticlesResponse(getArticleResponses, articles.size());
     }
 
     public GetArticlesResponse GetArticlesByMemberId(Long memberId) {
-        List<Article> articles = articleRepository.findAll().stream().filter(article -> article.getAuthorId().equals(memberId)).collect(Collectors.toList());
-        List<Long> authorIds = articles.stream().map(Article::getAuthorId).distinct().toList();
-
-        Member member = memberRepository.findById(memberId);
-
-        Map<Long, String> authorNames = new HashMap<>();
-        for (Long id : authorIds) {
-            authorNames.put(id, member.getName());
-        }
-
-        List<GetArticleResponse> getArticleResponses = articles.stream().map(article -> {
-            String authorName = authorNames.getOrDefault(article.getAuthorId(), "Unknown Author");
-            return GetArticleResponse.from(article, authorName);
-        }).toList();
+        List<Article> articles = articleRepository.findAll().stream().filter(article -> article.getAuthor().getId().equals(memberId)).collect(Collectors.toList());
+        List<GetArticleResponse> getArticleResponses = articles.stream().map(article -> GetArticleResponse.from(article, article.getAuthor().getName())).toList();
 
         return new GetArticlesResponse(getArticleResponses, articles.size());
     }
 
     public GetArticleResponse GetArticle(Long id) {
         Article article = articleRepository.findById(id);
-        String author = memberRepository.findById(article.getAuthorId()).getName();
+        String author = article.getAuthor().getName();
 
         return GetArticleResponse.from(article, author);
     }
@@ -109,7 +82,7 @@ public class ArticleService {
         }
 
         if (boardId == null) {
-            boardId = article.getBoardId();
+            boardId = article.getBoard().getId();
         }
 
         if (content == null) {
@@ -117,7 +90,7 @@ public class ArticleService {
         }
 
         article.updateTitle(title);
-        article.updateBoardId(boardId);
+        article.updateBoardId(boardRepository.findById(boardId));
         article.updateContent(content);
         article.updateModifiedDate(LocalDateTime.now());
 

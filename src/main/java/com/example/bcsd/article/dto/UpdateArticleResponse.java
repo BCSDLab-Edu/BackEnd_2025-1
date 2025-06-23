@@ -8,6 +8,6 @@ public record UpdateArticleResponse(
         String description
 ) {
     public static UpdateArticleResponse from(Article article) {
-        return new UpdateArticleResponse(article.getTitle(), article.getBoardId(), article.getContent());
+        return new UpdateArticleResponse(article.getTitle(), article.getBoard().getId(), article.getContent());
     }
 }
