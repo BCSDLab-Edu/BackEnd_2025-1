@@ -3,7 +3,8 @@ package com.example.bcsd.service;
 import com.example.bcsd.domain.Board;
 import com.example.bcsd.dto.BoardRequestDto;
 import com.example.bcsd.dto.BoardResponseDto;
-import com.example.bcsd.repository.BoardDao;
+import com.example.bcsd.exception.NotFoundException;
+import com.example.bcsd.repository.BoardRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,37 +13,40 @@ import java.util.stream.Collectors;
 
 @Service
 public class BoardService {
-    private final BoardDao boardDao;
+    private final BoardRepository boardRepository;
 
-    public BoardService(BoardDao boardDao) {
-        this.boardDao = boardDao;
+    public BoardService(BoardRepository boardRepository) {
+        this.boardRepository = boardRepository;
     }
 
     @Transactional
     public void create(BoardRequestDto dto) {
-        boardDao.insert(new Board(null, dto.getName()));
+        boardRepository.save(new Board(null, dto.getName(), null));
     }
 
     @Transactional(readOnly = true)
     public List<BoardResponseDto> getAll() {
-        return boardDao.findAll().stream()
+        return boardRepository.findAll().stream()
                 .map(b -> new BoardResponseDto(b.getId(), b.getName()))
                 .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public BoardResponseDto getById(Long id) {
-        Board board = boardDao.findById(id);
+        Board board = boardRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("게시판을 찾을 수 없습니다."));
         return new BoardResponseDto(board.getId(), board.getName());
     }
 
     @Transactional
     public void update(Long id, BoardRequestDto dto) {
-        boardDao.update(id, new Board(id, dto.getName()));
+        Board board = boardRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("게시판을 찾을 수 없습니다."));
+        board.setName(dto.getName());
     }
 
     @Transactional
     public void delete(Long id) {
-        boardDao.delete(id);
+        boardRepository.deleteById(id);
     }
 }

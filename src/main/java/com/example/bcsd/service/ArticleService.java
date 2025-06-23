@@ -7,89 +7,94 @@ import com.example.bcsd.dto.ArticleRequestDto;
 import com.example.bcsd.dto.ArticleResponseDto;
 import com.example.bcsd.exception.NotFoundException;
 import com.example.bcsd.exception.InvalidReferenceException;
-import com.example.bcsd.repository.ArticleDao;
-import com.example.bcsd.repository.BoardDao;
-import com.example.bcsd.repository.MemberDao;
+import com.example.bcsd.repository.ArticleRepository;
+import com.example.bcsd.repository.BoardRepository;
+import com.example.bcsd.repository.MemberRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class ArticleService {
-    private final ArticleDao articleDao;
-    private final BoardDao boardDao;
-    private final MemberDao memberDao;
+    private final ArticleRepository articleRepository;
+    private final BoardRepository boardRepository;
+    private final MemberRepository memberRepository;
 
-    public ArticleService(ArticleDao articleDao, BoardDao boardDao, MemberDao memberDao) {
-        this.articleDao = articleDao;
-        this.boardDao = boardDao;
-        this.memberDao = memberDao;
-    }
-
-    @Transactional
-    public void addArticle(ArticleRequestDto dto) {
-        validateArticleReferences(dto.getAuthorId(), dto.getBoardId());
-        Article article = new Article(null, dto.getAuthorId(), dto.getBoardId(), dto.getTitle(), dto.getContent(), LocalDateTime.now(), LocalDateTime.now());
-        articleDao.insert(article);
+    public ArticleService(ArticleRepository articleRepository, BoardRepository boardRepository, MemberRepository memberRepository) {
+        this.articleRepository = articleRepository;
+        this.boardRepository = boardRepository;
+        this.memberRepository = memberRepository;
     }
 
     @Transactional
     public Article addAndReturn(ArticleRequestDto dto) {
-        validateArticleReferences(dto.getAuthorId(), dto.getBoardId());
-        Article article = new Article(null, dto.getAuthorId(), dto.getBoardId(), dto.getTitle(), dto.getContent(), LocalDateTime.now(), LocalDateTime.now());
-        articleDao.insert(article);
-        return articleDao.findLatest();
-    }
+        Member author = memberRepository.findById(dto.getAuthorId())
+                .orElseThrow(() -> new InvalidReferenceException("존재하지 않는 사용자입니다."));
+        Board board = boardRepository.findById(dto.getBoardId())
+                .orElseThrow(() -> new InvalidReferenceException("존재하지 않는 게시판입니다."));
 
-    @Transactional(readOnly = true)
-    public List<ArticleResponseDto> getAllByBoardId(Long boardId) {
-        if (boardDao.findById(boardId) == null) {
-            throw new NotFoundException("게시판을 찾을 수 없습니다.");
-        }
-        return articleDao.findAllByBoardId(boardId);
+        Article article = new Article(null, author, board, dto.getTitle(), dto.getContent(), LocalDateTime.now(), LocalDateTime.now());
+        return articleRepository.save(article);
     }
 
     @Transactional(readOnly = true)
     public List<Article> getAllArticles() {
-        return articleDao.findAll();
+        return articleRepository.findAll();
     }
 
     @Transactional(readOnly = true)
     public Article getArticleById(Long id) {
-        return Optional.ofNullable(articleDao.findById(id))
+        return articleRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("게시글을 찾을 수 없습니다."));
     }
 
     @Transactional
     public void updateArticle(Long id, ArticleRequestDto dto) {
-        validateArticleReferences(dto.getAuthorId(), dto.getBoardId());
-        Article article = new Article(id, dto.getAuthorId(), dto.getBoardId(), dto.getTitle(), dto.getContent(), null, LocalDateTime.now());
-        articleDao.update(id, article);
+        Article article = getArticleById(id);
+
+        Member author = memberRepository.findById(dto.getAuthorId())
+                .orElseThrow(() -> new InvalidReferenceException("존재하지 않는 사용자입니다."));
+        Board board = boardRepository.findById(dto.getBoardId())
+                .orElseThrow(() -> new InvalidReferenceException("존재하지 않는 게시판입니다."));
+
+        article.setTitle(dto.getTitle());
+        article.setContent(dto.getContent());
+        article.setModifiedDate(LocalDateTime.now());
+        article.setBoard(board);
     }
 
     @Transactional
     public void deleteArticle(Long id) {
-        articleDao.delete(id);
+        articleRepository.deleteById(id);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ArticleResponseDto> getAllByBoardId(Long boardId) {
+        if (!boardRepository.existsById(boardId)) {
+            throw new NotFoundException("게시판을 찾을 수 없습니다.");
+        }
+
+        return articleRepository.findByBoardId(boardId).stream()
+                .map(a -> new ArticleResponseDto(
+                        a.getId(),
+                        a.getTitle(),
+                        a.getContent(),
+                        a.getAuthor().getName(),
+                        a.getBoard().getName(),
+                        a.getCreatedDate(),
+                        a.getModifiedDate()
+                ))
+                .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public String getBoardName(Long boardId) {
-        Board board = boardDao.findById(boardId);
-        if (board == null) {
-            throw new NotFoundException("게시판을 찾을 수 없습니다.");
-        }
+        Board board = boardRepository.findById(boardId)
+                .orElseThrow(() -> new NotFoundException("게시판을 찾을 수 없습니다."));
         return board.getName();
-    }
-
-    private void validateArticleReferences(Long authorId, Long boardId) {
-        if (memberDao.findById(authorId) == null) {
-            throw new InvalidReferenceException("존재하지 않는 사용자입니다.");
-        }
-        if (boardDao.findById(boardId) == null) {
-            throw new InvalidReferenceException("존재하지 않는 게시판입니다.");
-        }
     }
 }

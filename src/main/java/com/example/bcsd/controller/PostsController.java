@@ -26,6 +26,6 @@ public class PostsController {
         model.addAttribute("boardName", boardName);
         model.addAttribute("articles", articles);
 
-        return "posts"; // resources/templates/posts.html 로 연결
+        return "posts";
     }
 }

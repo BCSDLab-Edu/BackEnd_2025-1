@@ -10,7 +10,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/articles")
@@ -24,8 +23,8 @@ public class ArticleController {
     @GetMapping(params = "boardId", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<Article>> getAllArticlesRaw(@RequestParam Long boardId) {
         List<Article> filtered = articleService.getAllArticles().stream()
-                .filter(a -> a.getBoardId().equals(boardId))
-                .collect(Collectors.toList());
+                .filter(a -> a.getBoard().getId().equals(boardId))
+                .toList();
         return ResponseEntity.ok(filtered);
     }
 
