@@ -27,7 +27,7 @@ public class Board {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @OneToMany
+    @OneToMany(orphanRemoval = true, cascade = CascadeType.ALL)
     @JoinColumn(name = "board_id")
     private List<Article> articles;
 
