@@ -12,66 +12,17 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.stereotype.Repository;
+import org.springframework.data.repository.Repository;
 
-@Repository
-public class MemberRepository {
-    @PersistenceContext
-    private EntityManager em;
+public interface MemberRepository extends Repository<Member, Integer> {
+    Member save(Member member);
 
-    @Transactional
-    public Member save(Member member) {
-        em.persist(member);
+    Member findById(Long id);
 
-        return member;
-    }
+    Optional<Member> findByEmail(String email);
 
-    public Member findById(Long id) {
-        Member member = em.find(Member.class, id);
+    boolean existsById(Long id);
 
-        return member;
-    }
-
-    public Optional<Member> findByEmail(String email) {
-        String jpql = "SELECT m FROM Member m WHERE m.email = :email";
-        try {
-            Member member = em.createQuery(jpql, Member.class).setParameter("email", email).getSingleResult();
-            
-            return Optional.ofNullable(member);
-        } catch(EmptyResultDataAccessException e) {
-            return Optional.empty();
-        }
-    }
-
-    public boolean memberExists(Long id) {
-        return em.find(Member.class, id) != null;
-    }
-
-    public List<Member> findAll() {
-        String jpql = "SELECT m FROM Member";
-
-        TypedQuery<Member> typedQuery = em.createQuery(jpql, Member.class);
-
-        return typedQuery.getResultList();
-    }
-
-    @Transactional
-    public Member updateSave(Member member) {
-        member.updatePassword(MemberUtil.Pass2Hash(member.getPassword()));
-
-        if (member.getEmail() == null) {
-            member.updateEmail(em.find(Member.class, member.getId()).getEmail());
-        }
-
-        return em.merge(member);
-    }
-
-    @Transactional
-    public void delete(Long id) {
-        Member member = em.find(Member.class, id);
-
-        if (member != null) {
-            em.remove(member);
-        }
-    }
+    List<Member> findAll();
+    void deleteById(Long id);
 }

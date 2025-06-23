@@ -52,13 +52,13 @@ public class BoardService {
         Board board = GetBoard(id);
         board.updateName(request.name());
 
-        boardRepository.updateSave(board);
+        boardRepository.save(board);
 
         return UpdateBoardResponse.from(board);
     }
 
     @Transactional
     public void DeleteBoard(Long id) {
-        boardRepository.delete(id);
+        boardRepository.deleteById(id);
     }
 }

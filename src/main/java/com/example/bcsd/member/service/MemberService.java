@@ -39,13 +39,13 @@ public class MemberService {
             member.updateEmail(null);
         }
 
-        memberRepository.updateSave(member);
+        memberRepository.save(member);
 
         return UpdateMemberResponse.from(member);
     }
 
     @Transactional
     public void DeleteMember(Long id) {
-        memberRepository.delete(id);
+        memberRepository.deleteById(id);
     }
 }

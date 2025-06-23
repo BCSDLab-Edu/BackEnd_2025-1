@@ -21,5 +21,5 @@ public interface ArticleRepository extends Repository<Article, Integer> {
     @EntityGraph(attributePaths = "author")
     List<Article> findAll();
 
-    Void deleteById(Long articleId);
+    void deleteById(Long articleId);
 }

@@ -6,51 +6,19 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
+import org.springframework.data.repository.Repository;
 
 import java.util.List;
 
-import org.springframework.stereotype.Repository;
+public interface BoardRepository extends Repository<Board, Integer> {
 
-@Repository
-public class BoardRepository {
-    @PersistenceContext
-    private EntityManager em;
+    Board save(Board board);
 
-    @Transactional
-    public Board save(Board board) {
-        em.persist(board);
+    Board findById(Long id);
 
-        return board;
-    }
+    boolean existsById(Long id);
 
-    public Board findById(Long id) {
-        Board board = em.find(Board.class, id);
+    List<Board> findAll();
 
-        return board;
-    }
-
-    public boolean boardExists(Long id) {
-        return em.find(Board.class, id) != null;
-    }
-
-    public List<Board> findAll() {
-        String jpql = "SELECT b FROM Board b";
-        TypedQuery<Board> typedQuery = em.createQuery(jpql, Board.class);
-
-        return typedQuery.getResultList();
-    }
-
-    @Transactional
-    public Board updateSave(Board board) {
-        return em.merge(board);
-    }
-
-    @Transactional
-    public void delete(Long id) {
-        Board board = em.find(Board.class, id);
-
-        if (board != null) {
-            em.remove(board);
-        }
-    }
+    void deleteById(Long id);
 }

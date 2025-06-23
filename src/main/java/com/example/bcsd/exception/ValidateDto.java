@@ -33,11 +33,11 @@ public class ValidateDto {
         Object args[] = joinPoint.getArgs();
         CreateArticleRequest createArticleRequest = (CreateArticleRequest) args[0];
 
-        if (!memberRepository.memberExists(createArticleRequest.authorId())) {
+        if (!memberRepository.existsById(createArticleRequest.authorId())) {
             throw new BadRequestException("Member does not exists");
         }
 
-        if (!boardRepository.boardExists(createArticleRequest.boardId())) {
+        if (!boardRepository.existsById(createArticleRequest.boardId())) {
             throw new BadRequestException("Board does not exists");
         }
 
@@ -51,7 +51,7 @@ public class ValidateDto {
 
         if (updateArticleRequest.boardId() != null) { return joinPoint.proceed(); }
 
-        if (!boardRepository.boardExists(updateArticleRequest.boardId())) {
+        if (!boardRepository.existsById(updateArticleRequest.boardId())) {
             throw new BadRequestException("Board does not exists");
         }
 
