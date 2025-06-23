@@ -1,9 +1,9 @@
 package com.example.bcsd.article.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.stereotype.Repository;
 
 import com.example.bcsd.article.model.Article;
 
@@ -11,44 +11,15 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
 import jakarta.transaction.Transactional;
+import org.springframework.data.repository.Repository;
 
-@Repository
-public class ArticleRepository {
-    @PersistenceContext
-    private EntityManager em;
+public interface ArticleRepository extends Repository<Article, Integer> {
+    Article save(Article article);
 
-    @Transactional
-    public Article save(Article article) {
-        em.persist(article);
-
-        return article;
-    }
-
-    public Article findById(Long id) {
-        Article article = em.find(Article.class, id);
-
-        return article;
-    }
+    Article findById(Long articleId);
 
     @EntityGraph(attributePaths = "author")
-    public List<Article> findAll() {
-        String jpql = "SELECT a FROM Article a";
-        TypedQuery<Article> typedQuery = em.createQuery(jpql, Article.class);
+    List<Article> findAll();
 
-        return typedQuery.getResultList();
-    }
-
-    @Transactional
-    public Article updateSave(Article article) {
-        return em.merge(article);
-    }
-
-    @Transactional
-    public void delete(Long id) {
-        Article article = em.find(Article.class, id);
-
-        if (article != null) {
-            em.remove(article);
-        }
-    }
+    Void deleteById(Long articleId);
 }

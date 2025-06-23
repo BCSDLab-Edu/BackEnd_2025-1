@@ -97,13 +97,13 @@ public class ArticleService {
         article.updateContent(content);
         article.updateModifiedDate(LocalDateTime.now());
 
-        articleRepository.updateSave(article);
+        articleRepository.save(article);
 
         return UpdateArticleResponse.from(article);
     }
 
     @Transactional
     public void DeleteArticle(Long id) {
-        articleRepository.delete(id);
+        articleRepository.deleteById(id);
     }
 }
