@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 import java.util.HashMap;
 
 import com.example.bcsd.article.dto.UpdateArticleRequest;
+import com.example.bcsd.board.model.Board;
 import com.example.bcsd.board.repository.BoardRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -50,14 +51,16 @@ public class ArticleService {
     }
 
     public GetArticlesResponse GetArticlesByBoardId(Long boardId) {
-        List<Article> articles = articleRepository.findAll().stream().filter(article -> article.getBoard().getId().equals(boardId)).collect(Collectors.toList());
+        Board board = boardRepository.findById(boardId);
+        List<Article> articles = board.getArticles();
         List<GetArticleResponse> getArticleResponses = articles.stream().map(article -> GetArticleResponse.from(article, article.getAuthor().getName())).toList();
 
         return new GetArticlesResponse(getArticleResponses, articles.size());
     }
 
     public GetArticlesResponse GetArticlesByMemberId(Long memberId) {
-        List<Article> articles = articleRepository.findAll().stream().filter(article -> article.getAuthor().getId().equals(memberId)).collect(Collectors.toList());
+        Member author = memberRepository.findById(memberId);
+        List<Article> articles = author.getArticles();
         List<GetArticleResponse> getArticleResponses = articles.stream().map(article -> GetArticleResponse.from(article, article.getAuthor().getName())).toList();
 
         return new GetArticlesResponse(getArticleResponses, articles.size());

@@ -1,16 +1,14 @@
 package com.example.bcsd.member.model;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.example.bcsd.article.model.Article;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+
+import java.util.List;
 
 @Getter
 @NoArgsConstructor
@@ -34,6 +32,10 @@ public class Member {
     @NotNull
     @Column(nullable = false)
     private String password;
+
+    @OneToMany
+    @JoinColumn(name = "author_id")
+    private List<Article> articles;
 
     public void updateId(Long id) {
         this.id = id;
