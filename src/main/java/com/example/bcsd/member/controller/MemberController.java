@@ -1,5 +1,6 @@
 package com.example.bcsd.member.controller;
 
+import com.example.bcsd.member.dto.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -11,11 +12,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.example.bcsd.member.dto.GetMemberResponse;
-import com.example.bcsd.member.dto.RegisterRequest;
-import com.example.bcsd.member.dto.UpdateMemberRequest;
-import com.example.bcsd.member.dto.UpdateMemberResponse;
 import com.example.bcsd.member.service.MemberService;
+
+import java.net.URI;
+import java.net.URL;
 
 @RestController
 @RequestMapping("/members")
@@ -26,7 +26,7 @@ public class MemberController {
         this.memberService = memberService;
     }
 
-    @PostMapping
+    @PostMapping("/register")
     public ResponseEntity<Void> CreateMember(
             @RequestBody RegisterRequest request
     ) {
@@ -34,6 +34,19 @@ public class MemberController {
 
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> Login(
+            @RequestBody LoginRequest request
+    ) {
+        LoginResponse res = memberService.Login(request);
+        return ResponseEntity.created(URI.create("/")).body(res);
+    }
+
+    /*@GetMapping("/refresh")
+    public ResponseEntity<?> Refresh() {
+        return
+    }*/
 
     @GetMapping("/{id}")
     public ResponseEntity<GetMemberResponse> GetMember(

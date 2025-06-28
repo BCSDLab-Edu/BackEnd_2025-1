@@ -23,9 +23,16 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(EmptyResultDataAccessException.class)
-    public ResponseEntity<String> handleEmptyResulResponseEntity(
+    public ResponseEntity<String> handleEmptyResultResponseEntity(
         EmptyResultDataAccessException ex
     ) {
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+    }
+
+    @ExceptionHandler(CustomException.class)
+    public ResponseEntity<String> handleCustomException(
+            CustomException ex
+    ) {
+        return new ResponseEntity<>(ex.getErrorCode().getMessage(), ex.getErrorCode().getHttpStatus());
     }
 }
