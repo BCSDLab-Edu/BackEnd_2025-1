@@ -20,4 +20,24 @@ public class HelloController {
         model.addAttribute("name", name);
         return "hello";
     }
+    @GetMapping("/json")
+    @ResponseBody
+    public hello3 getJsonDate(){
+        return new hello3(23, "엄성현");
+    }
+    public static class hello3{
+        private int age;
+        private String name;
+        public hello3(int age, String name){
+            this.age=age;
+            this.name=name;
+        }
+        public int getAge(){
+            return age;
+        }
+        public String getName(){
+            return name;
+        }
+    }
+
 }
