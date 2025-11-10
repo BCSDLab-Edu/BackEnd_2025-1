@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 public class HelloController {
 
     @ResponseBody
-    @GetMapping("/hello")
+    @GetMapping("/introduce")
     public String hello() {
-        return "Hello World!!!!!";
+        return "안녕하세요 제 이름은 엄성현입니다";
     }
 
     @GetMapping("/hello2")
